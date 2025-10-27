@@ -32,16 +32,10 @@ def pop_recursive(d, key, default=None):
 def _cells(nb, conditionals):
     """Remove cells not satisfying any conditional in conditionals and yield all other cells."""
     if nb.nbformat < 4:
-        for ws in nb.worksheets:
-            for conditional in conditionals:
-                ws.cells = list(filter(conditional, ws.cells))
-            for cell in ws.cells:
-                yield cell
+        pass
     else:
         for conditional in conditionals:
             nb.cells = list(filter(conditional, nb.cells))
-        for cell in nb.cells:
-            yield cell
 
 
 def get_size(item):
