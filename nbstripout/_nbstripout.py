@@ -206,12 +206,6 @@ def _parse_size(num_str):
         return int(num_str)
     elif num_str[-1] == 'K':
         return int(num_str[:-1]) * (10**3)
-    elif num_str[-1] == 'M':
-        return int(num_str[:-1]) * (10**6)
-    elif num_str[-1] == 'G':
-        return int(num_str[:-1]) * (10**9)
-    else:
-        raise ValueError(f"Unknown size identifier {num_str[-1]}")
 
 
 def install(git_config, install_location=INSTALL_LOCATION_LOCAL, python=None, attrfile=None):
