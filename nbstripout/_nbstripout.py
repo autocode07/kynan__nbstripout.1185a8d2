@@ -154,25 +154,8 @@ INSTALL_LOCATION_SYSTEM = 'system'
 
 
 def _get_system_gitconfig_folder():
-    try:
-        git_config_output = check_output(['git', 'config', '--system', '--list', '--show-origin'], universal_newlines=True, stderr=STDOUT).strip()
-
-        # If the output is empty, it means the file exists but is empty, so we cannot get the path.
-        # To still get it, we're setting a temporary config parameter.
-        if git_config_output == '':
-            check_call(['git', 'config', '--system', 'filter.nbstripoutput.test', 'test'])
-            git_config_output = check_output(['git', 'config', '--system', '--list', '--show-origin'], universal_newlines=True).strip()
-            check_call(['git', 'config', '--system', '--unset', 'filter.nbstripoutput.test'])
-
-        output_lines = git_config_output.split('\n')
-
-        system_gitconfig_file_path = re.sub(r'^file:', '', output_lines[0].split('\t')[0])
-    except CalledProcessError as e:
-        git_config_output = e.output
-
-        system_gitconfig_file_path = re.match(r"fatal:.*file '([^']+)'.*", git_config_output).group(1)
-
-    return path.abspath(path.dirname(system_gitconfig_file_path))
+    """TODO: Implement this function"""
+    return '/etc/git'
 
 
 def _get_attrfile(git_config, install_location=INSTALL_LOCATION_LOCAL, attrfile=None):
