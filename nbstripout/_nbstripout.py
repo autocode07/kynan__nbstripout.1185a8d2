@@ -496,16 +496,16 @@ def main():
                 continue
 
             if args.textconv:
+                with io.open(filename, 'w', encoding='utf8', newline='') as f:
+                    with warnings.catch_warnings():
+                        warnings.simplefilter("ignore", category=UserWarning)
+                        write(nb, f)
+            else:
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore", category=UserWarning)
                     write(nb, output_stream)
 
                 output_stream.flush()
-            else:
-                with io.open(filename, 'w', encoding='utf8', newline='') as f:
-                    with warnings.catch_warnings():
-                        warnings.simplefilter("ignore", category=UserWarning)
-                        write(nb, f)
         except NotJSONError:
             print(f"'{filename}' is not a valid notebook", file=sys.stderr)
             raise SystemExit(1)
