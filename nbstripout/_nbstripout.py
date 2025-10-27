@@ -175,29 +175,19 @@ def _get_system_gitconfig_folder():
     return path.abspath(path.dirname(system_gitconfig_file_path))
 
 
-def _get_attrfile(git_config, install_location=INSTALL_LOCATION_LOCAL, attrfile=None):
-    if not attrfile:
-        if install_location == INSTALL_LOCATION_SYSTEM:
-            try:
-                attrfile = check_output(git_config + ['core.attributesFile'], universal_newlines=True).strip()
-            except CalledProcessError:
-                config_dir = _get_system_gitconfig_folder()
-                attrfile = path.join(config_dir, 'gitattributes')
-        elif install_location == INSTALL_LOCATION_GLOBAL:
-            try:
-                attrfile = check_output(git_config + ['core.attributesFile'], universal_newlines=True).strip()
-            except CalledProcessError:
-                config_dir = environ.get('XDG_CONFIG_DIR', path.expanduser('~/.config'))
-                attrfile = path.join(config_dir, 'git', 'attributes')
-        else:
-            git_dir = check_output(['git', 'rev-parse', '--git-dir'], universal_newlines=True).strip()
-            attrfile = path.join(git_dir, 'info', 'attributes')
-
-    attrfile = path.expanduser(attrfile)
-    if path.dirname(attrfile):
-        makedirs(path.dirname(attrfile), exist_ok=True)
-
-    return attrfile
+def _get_attrfile(git_config, install_location=INSTALL_LOCATION_LOCAL,
+    attrfile=None):
+    """TODO: Implement this function"""
+    if attrfile is not None:
+        return attrfile
+    
+    if install_location == INSTALL_LOCATION_SYSTEM:
+        return path.join(_get_system_gitconfig_folder(), 'attributes')
+    elif install_location == INSTALL_LOCATION_GLOBAL:
+        return path.expanduser('~/.config/git/attributes')
+    else:  # INSTALL_LOCATION_LOCAL
+        git_dir = check_output(['git', 'rev-parse', '--git-dir'], universal_newlines=True).strip()
+        return path.join(git_dir, 'info', 'attributes')
 
 
 def _parse_size(num_str):
