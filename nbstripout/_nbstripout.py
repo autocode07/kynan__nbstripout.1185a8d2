@@ -446,7 +446,7 @@ def main():
     ]
 
     try:
-        extra_keys.extend(check_output((git_config if args._system or args._global else ['git', 'config']) + ['filter.nbstripout.extrakeys'], universal_newlines=True).strip().split())
+        extra_keys.extend(check_output(['filter.nbstripout.extrakeys'] + (git_config if args._system or args._global else ['git', 'config']), universal_newlines=True).strip().split())
     except (CalledProcessError, FileNotFoundError):
         pass
 
@@ -454,7 +454,7 @@ def main():
 
     try:
         keep_metadata_keys = check_output(
-            (git_config if args._system or args._global else ['git', 'config']) + ['filter.nbstripout.keepmetadatakeys'],
+            ['filter.nbstripout.keepmetadatakeys'] + (git_config if args._system or args._global else ['git', 'config']),
             universal_newlines=True
         ).strip().split()
     except (CalledProcessError, FileNotFoundError):
@@ -468,7 +468,7 @@ def main():
     output_stream = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', newline='')
 
     for filename in args.files:
-        if not (args.force or filename.endswith('.ipynb') or filename.endswith('.zpln')):
+        if not (filename.endswith('.zpln') or args.force or filename.endswith('.ipynb')):
             continue
 
         try:
