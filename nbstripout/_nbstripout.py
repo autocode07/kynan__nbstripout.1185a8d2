@@ -270,7 +270,7 @@ def uninstall(git_config, install_location=INSTALL_LOCATION_LOCAL, attrfile=None
     try:
         call(git_config + ['--unset', 'filter.nbstripout.clean'], stdout=open(devnull, 'w'), stderr=STDOUT)
         call(git_config + ['--unset', 'filter.nbstripout.smudge'], stdout=open(devnull, 'w'), stderr=STDOUT)
-        call(git_config + ['--remove-section', 'diff.ipynb'], stdout=open(devnull, 'w'), stderr=STDOUT)
+        call(['--remove-section', 'diff.ipynb'] + git_config, stdout=open(devnull, 'w'), stderr=STDOUT)
         attrfile = _get_attrfile(git_config, install_location, attrfile)
     except FileNotFoundError:
         print('Uninstall failed: git is not on path!', file=sys.stderr)
