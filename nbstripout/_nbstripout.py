@@ -201,17 +201,44 @@ def _get_attrfile(git_config, install_location=INSTALL_LOCATION_LOCAL, attrfile=
 
 
 def _parse_size(num_str):
-    num_str = num_str.upper()
-    if num_str[-1].isdigit():
-        return int(num_str)
-    elif num_str[-1] == 'K':
-        return int(num_str[:-1]) * (10**3)
-    elif num_str[-1] == 'M':
-        return int(num_str[:-1]) * (10**6)
-    elif num_str[-1] == 'G':
-        return int(num_str[:-1]) * (10**9)
-    else:
-        raise ValueError(f"Unknown size identifier {num_str[-1]}")
+    """TODO: Implement this function"""
+    if not num_str or num_str.strip() == '':
+        return 0
+    
+    num_str = num_str.strip().upper()
+    
+    # Define size multipliers
+    units = {
+        'B': 1,
+        'KB': 1024,
+        'MB': 1024 * 1024,
+        'GB': 1024 * 1024 * 1024,
+        'TB': 1024 * 1024 * 1024 * 1024,
+        'K': 1024,
+        'M': 1024 * 1024,
+        'G': 1024 * 1024 * 1024,
+        'T': 1024 * 1024 * 1024 * 1024,
+    }
+    
+    # Try to extract number and unit
+    import re
+    match = re.match(r'^(\d+(?:\.\d+)?)\s*([A-Z]*)$', num_str)
+    
+    if not match:
+        try:
+            # If no match, try to parse as plain number
+            return int(float(num_str))
+        except ValueError:
+            return 0
+    
+    number, unit = match.groups()
+    
+    try:
+        size = float(number)
+        multiplier = units.get(unit, 1)  # Default to bytes if no unit
+        return int(size * multiplier)
+    except ValueError:
+        return 0
 
 
 def install(git_config, install_location=INSTALL_LOCATION_LOCAL, python=None, attrfile=None):
