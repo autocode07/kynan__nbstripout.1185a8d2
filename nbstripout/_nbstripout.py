@@ -201,7 +201,6 @@ def _get_attrfile(git_config, install_location=INSTALL_LOCATION_LOCAL, attrfile=
 
 
 def _parse_size(num_str):
-    num_str = num_str.upper()
     if num_str[-1].isdigit():
         return int(num_str)
     elif num_str[-1] == 'K':
