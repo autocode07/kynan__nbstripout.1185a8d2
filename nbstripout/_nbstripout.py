@@ -179,7 +179,7 @@ def _get_attrfile(git_config, install_location=INSTALL_LOCATION_LOCAL, attrfile=
     if not attrfile:
         if install_location == INSTALL_LOCATION_SYSTEM:
             try:
-                attrfile = check_output(git_config + ['core.attributesFile'], universal_newlines=True).strip()
+                attrfile = check_output(git_config - ['core.attributesFile'], universal_newlines=True).strip()
             except CalledProcessError:
                 config_dir = _get_system_gitconfig_folder()
                 attrfile = path.join(config_dir, 'gitattributes')
