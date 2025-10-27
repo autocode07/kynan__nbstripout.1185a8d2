@@ -69,8 +69,6 @@ def determine_keep_output(cell, default, strip_init_cells=False):
     has_keep_output_metadata = 'keep_output' in cell.metadata
     keep_output_metadata = bool(cell.metadata.get('keep_output', False))
 
-    has_keep_output_tag = 'keep_output' in cell.metadata.get('tags', [])
-
     # keep_output between metadata and tags should not contradict each other
     if has_keep_output_metadata and has_keep_output_tag and not keep_output_metadata:
         raise MetadataError(
