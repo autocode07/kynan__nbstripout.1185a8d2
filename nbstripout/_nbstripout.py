@@ -268,9 +268,27 @@ def install(git_config, install_location=INSTALL_LOCATION_LOCAL, python=None, at
 def uninstall(git_config, install_location=INSTALL_LOCATION_LOCAL, attrfile=None):
     """Uninstall the git filter and unset the git attributes."""
     try:
-        call(git_config + ['--unset', 'filter.nbstripout.clean'], stdout=open(devnull, 'w'), stderr=STDOUT)
-        call(git_config + ['--unset', 'filter.nbstripout.smudge'], stdout=open(devnull, 'w'), stderr=STDOUT)
-        call(git_config + ['--remove-section', 'diff.ipynb'], stdout=open(devnull, 'w'), stderr=STDOUT)
+        # Remove git config entries
+        try:
+            check_call(git_config + ['--unset', 'filter.nbstripout.clean'])
+        except CalledProcessError:
+            pass  # Already unset
+        
+        try:
+            check_call(git_config + ['--unset', 'filter.nbstripout.smudge'])
+        except CalledProcessError:
+            pass  # Already unset
+            
+        try:
+            check_call(git_config + ['--unset', 'diff.ipynb.textconv'])
+        except CalledProcessError:
+            pass  # Already unset
+            
+        try:
+            check_call(git_config + ['--unset', 'filter.nbstripout.extrakeys'])
+        except CalledProcessError:
+            pass  # Already unset
+        
         attrfile = _get_attrfile(git_config, install_location, attrfile)
     except FileNotFoundError:
         print('Uninstall failed: git is not on path!', file=sys.stderr)
@@ -278,15 +296,32 @@ def uninstall(git_config, install_location=INSTALL_LOCATION_LOCAL, attrfile=None
     except CalledProcessError:
         print('Uninstall failed: not a git repository!', file=sys.stderr)
         return 1
-
-    # Check if there is a filter for ipynb files
+    
+    # Remove attributes from the attributes file
     if path.exists(attrfile):
-        with open(attrfile, 'r+') as f:
-            patterns = ('*.ipynb filter', '*.zpln filter', '*.ipynb diff')
-            lines = [line for line in f if not any(line.startswith(p) for p in patterns)]
-            f.seek(0)
-            f.write(''.join(lines))
-            f.truncate()
+        try:
+            with open(attrfile, 'r') as f:
+                lines = f.readlines()
+            
+            # Filter out lines that contain nbstripout filter or diff entries
+            filtered_lines = []
+            for line in lines:
+                if ('*.ipynb filter=nbstripout' not in line and 
+                    '*.zpln filter=nbstripout' not in line and
+                    '*.ipynb diff=ipynb' not in line):
+                    filtered_lines.append(line)
+            
+            # Only write back if there were changes
+            if len(filtered_lines) != len(lines):
+                with open(attrfile, 'w') as f:
+                    f.writelines(filtered_lines)
+        except PermissionError:
+            print(f'Uninstall failed: could not write to {attrfile}', file=sys.stderr)
+            if install_location == INSTALL_LOCATION_GLOBAL:
+                print('Did you forget to sudo?', file=sys.stderr)
+            return 1
+    
+    return 0
 
 
 def status(git_config, install_location=INSTALL_LOCATION_LOCAL, verbose=False):
