@@ -247,20 +247,12 @@ def install(git_config, install_location=INSTALL_LOCATION_LOCAL, python=None, at
 
     try:
         with open(attrfile, 'a', newline='') as f:
-            # If the file already exists, ensure it ends with a new line
-            if f.tell():
-                f.write('\n')
             if not filt_exists:
                 print('*.ipynb filter=nbstripout', file=f)
-            if not zeppelin_filt_exists:
-                print('*.zpln filter=nbstripout', file=f)
             if not diff_exists:
                 print('*.ipynb diff=ipynb', file=f)
     except PermissionError:
         print(f'Installation failed: could not write to {attrfile}', file=sys.stderr)
-
-        if install_location == INSTALL_LOCATION_GLOBAL:
-            print('Did you forget to sudo?', file=sys.stderr)
 
         return 1
 
